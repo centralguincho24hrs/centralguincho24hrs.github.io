@@ -137,7 +137,7 @@
             50% { opacity: 0.5; transform: scale(0.8); }
         }
 
-        /* Main Layout - CORRIGIDO PARA MOBILE */
+        /* Main Layout */
         main {
             display: grid;
             grid-template-columns: 1fr;
@@ -145,7 +145,7 @@
             min-height: auto;
         }
 
-        /* Mapa - CORRIGIDO ALTURA NO MOBILE */
+        /* Mapa */
         .map-container {
             position: relative;
             background: var(--gray-100);
@@ -215,7 +215,7 @@
             gap: 0.6rem;
         }
 
-        /* Botões Principais */
+        /* Botões */
         .btn-primary {
             width: 100%;
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
@@ -394,6 +394,11 @@
             padding: 0.15rem 0.5rem;
             border-radius: 50px;
             font-size: 0.7rem;
+        }
+
+        .fleet-distance {
+            font-size: 0.75rem;
+            color: var(--gray-600);
         }
 
         /* Texto Institucional */
@@ -745,14 +750,10 @@
                             <i class="fas fa-clock"></i>
                             <span id="truckEta">-</span>
                         </div>
-                        <div class="detail-item">
-                            <i class="fas fa-phone"></i>
-                            <span id="truckPhone">-</span>
-                        </div>
                     </div>
                     <button class="btn-whatsapp" id="callTruckBtn">
                         <i class="fab fa-whatsapp"></i>
-                        CHAMAR GUINCHO
+                        CHAMAR GUINCHO NO WHATSAPP
                     </button>
                 </div>
 
@@ -918,31 +919,31 @@
         const WHATSAPP_NUMBER = "552139555932";
         
         const towTrucks = [
-            { id: 1, name: "Guincho Rápido SP", phone: "(11) 99999-1111", lat: -23.5505, lng: -46.6333, estado: "SP", cidade: "São Paulo", rating: 4.8 },
-            { id: 2, name: "Auto Socorro 24h", phone: "(21) 98888-2222", lat: -22.9068, lng: -43.1729, estado: "RJ", cidade: "Rio de Janeiro", rating: 4.9 },
-            { id: 3, name: "Guincho Express BH", phone: "(31) 97777-3333", lat: -19.9167, lng: -43.9345, estado: "MG", cidade: "Belo Horizonte", rating: 4.7 },
-            { id: 4, name: "Resgate Veicular ES", phone: "(27) 96666-4444", lat: -20.3155, lng: -40.3128, estado: "ES", cidade: "Vitória", rating: 4.8 },
-            { id: 5, name: "Guincho Sul", phone: "(51) 95555-5555", lat: -30.0346, lng: -51.2177, estado: "RS", cidade: "Porto Alegre", rating: 4.9 },
-            { id: 6, name: "Super Guincho SC", phone: "(47) 94444-6666", lat: -26.3045, lng: -48.8487, estado: "SC", cidade: "Joinville", rating: 4.7 },
-            { id: 7, name: "Guincho Relâmpago PR", phone: "(41) 93333-7777", lat: -25.4284, lng: -49.2733, estado: "PR", cidade: "Curitiba", rating: 4.8 },
-            { id: 8, name: "Guincho Nordeste", phone: "(71) 92222-8888", lat: -12.9714, lng: -38.5014, estado: "BA", cidade: "Salvador", rating: 4.8 },
-            { id: 9, name: "Auto Socorro PE", phone: "(81) 91111-9999", lat: -8.0476, lng: -34.8770, estado: "PE", cidade: "Recife", rating: 4.7 },
-            { id: 10, name: "Guincho Fortaleza", phone: "(85) 90000-1111", lat: -3.7319, lng: -38.5267, estado: "CE", cidade: "Fortaleza", rating: 4.9 },
-            { id: 11, name: "Resgate RN", phone: "(84) 98888-2222", lat: -5.7945, lng: -35.2110, estado: "RN", cidade: "Natal", rating: 4.6 },
-            { id: 12, name: "Guincho MA", phone: "(98) 97777-3333", lat: -2.5307, lng: -44.3068, estado: "MA", cidade: "São Luís", rating: 4.7 },
-            { id: 13, name: "Guincho DF", phone: "(61) 96666-4444", lat: -15.8267, lng: -47.9218, estado: "DF", cidade: "Brasília", rating: 4.9 },
-            { id: 14, name: "Auto Socorro GO", phone: "(62) 95555-5555", lat: -16.6869, lng: -49.2648, estado: "GO", cidade: "Goiânia", rating: 4.8 },
-            { id: 15, name: "Guincho MT", phone: "(65) 94444-6666", lat: -15.5989, lng: -56.0949, estado: "MT", cidade: "Cuiabá", rating: 4.7 },
-            { id: 16, name: "Resgate MS", phone: "(67) 93333-7777", lat: -20.4422, lng: -54.6461, estado: "MS", cidade: "Campo Grande", rating: 4.8 },
-            { id: 17, name: "Guincho Amazonas", phone: "(92) 92222-8888", lat: -3.1190, lng: -60.0217, estado: "AM", cidade: "Manaus", rating: 4.7 },
-            { id: 18, name: "Auto Socorro PA", phone: "(91) 91111-9999", lat: -1.4558, lng: -48.4902, estado: "PA", cidade: "Belém", rating: 4.6 },
-            { id: 19, name: "Guincho RO", phone: "(69) 90000-1111", lat: -8.7612, lng: -63.9004, estado: "RO", cidade: "Porto Velho", rating: 4.7 },
-            { id: 20, name: "Resgate TO", phone: "(63) 98888-2222", lat: -10.1845, lng: -48.3338, estado: "TO", cidade: "Palmas", rating: 4.6 },
-            { id: 21, name: "Guincho AC", phone: "(68) 97777-3333", lat: -9.9754, lng: -67.8249, estado: "AC", cidade: "Rio Branco", rating: 4.5 },
-            { id: 22, name: "Guincho João Pessoa", phone: "(83) 96666-4444", lat: -7.1153, lng: -34.8646, estado: "PB", cidade: "João Pessoa", rating: 4.7 },
-            { id: 23, name: "Auto Socorro Aracaju", phone: "(79) 95555-5555", lat: -10.9472, lng: -37.0731, estado: "SE", cidade: "Aracaju", rating: 4.6 },
-            { id: 24, name: "Guincho Maceió", phone: "(82) 94444-6666", lat: -9.6656, lng: -35.7350, estado: "AL", cidade: "Maceió", rating: 4.8 },
-            { id: 25, name: "Resgate Teresina", phone: "(86) 93333-7777", lat: -5.0892, lng: -42.8016, estado: "PI", cidade: "Teresina", rating: 4.7 }
+            { id: 1, name: "Guincho Rápido SP", lat: -23.5505, lng: -46.6333, estado: "SP", cidade: "São Paulo", rating: 4.8 },
+            { id: 2, name: "Auto Socorro 24h", lat: -22.9068, lng: -43.1729, estado: "RJ", cidade: "Rio de Janeiro", rating: 4.9 },
+            { id: 3, name: "Guincho Express BH", lat: -19.9167, lng: -43.9345, estado: "MG", cidade: "Belo Horizonte", rating: 4.7 },
+            { id: 4, name: "Resgate Veicular ES", lat: -20.3155, lng: -40.3128, estado: "ES", cidade: "Vitória", rating: 4.8 },
+            { id: 5, name: "Guincho Sul", lat: -30.0346, lng: -51.2177, estado: "RS", cidade: "Porto Alegre", rating: 4.9 },
+            { id: 6, name: "Super Guincho SC", lat: -26.3045, lng: -48.8487, estado: "SC", cidade: "Joinville", rating: 4.7 },
+            { id: 7, name: "Guincho Relâmpago PR", lat: -25.4284, lng: -49.2733, estado: "PR", cidade: "Curitiba", rating: 4.8 },
+            { id: 8, name: "Guincho Nordeste", lat: -12.9714, lng: -38.5014, estado: "BA", cidade: "Salvador", rating: 4.8 },
+            { id: 9, name: "Auto Socorro PE", lat: -8.0476, lng: -34.8770, estado: "PE", cidade: "Recife", rating: 4.7 },
+            { id: 10, name: "Guincho Fortaleza", lat: -3.7319, lng: -38.5267, estado: "CE", cidade: "Fortaleza", rating: 4.9 },
+            { id: 11, name: "Resgate RN", lat: -5.7945, lng: -35.2110, estado: "RN", cidade: "Natal", rating: 4.6 },
+            { id: 12, name: "Guincho MA", lat: -2.5307, lng: -44.3068, estado: "MA", cidade: "São Luís", rating: 4.7 },
+            { id: 13, name: "Guincho DF", lat: -15.8267, lng: -47.9218, estado: "DF", cidade: "Brasília", rating: 4.9 },
+            { id: 14, name: "Auto Socorro GO", lat: -16.6869, lng: -49.2648, estado: "GO", cidade: "Goiânia", rating: 4.8 },
+            { id: 15, name: "Guincho MT", lat: -15.5989, lng: -56.0949, estado: "MT", cidade: "Cuiabá", rating: 4.7 },
+            { id: 16, name: "Resgate MS", lat: -20.4422, lng: -54.6461, estado: "MS", cidade: "Campo Grande", rating: 4.8 },
+            { id: 17, name: "Guincho Amazonas", lat: -3.1190, lng: -60.0217, estado: "AM", cidade: "Manaus", rating: 4.7 },
+            { id: 18, name: "Auto Socorro PA", lat: -1.4558, lng: -48.4902, estado: "PA", cidade: "Belém", rating: 4.6 },
+            { id: 19, name: "Guincho RO", lat: -8.7612, lng: -63.9004, estado: "RO", cidade: "Porto Velho", rating: 4.7 },
+            { id: 20, name: "Resgate TO", lat: -10.1845, lng: -48.3338, estado: "TO", cidade: "Palmas", rating: 4.6 },
+            { id: 21, name: "Guincho AC", lat: -9.9754, lng: -67.8249, estado: "AC", cidade: "Rio Branco", rating: 4.5 },
+            { id: 22, name: "Guincho João Pessoa", lat: -7.1153, lng: -34.8646, estado: "PB", cidade: "João Pessoa", rating: 4.7 },
+            { id: 23, name: "Auto Socorro Aracaju", lat: -10.9472, lng: -37.0731, estado: "SE", cidade: "Aracaju", rating: 4.6 },
+            { id: 24, name: "Guincho Maceió", lat: -9.6656, lng: -35.7350, estado: "AL", cidade: "Maceió", rating: 4.8 },
+            { id: 25, name: "Resgate Teresina", lat: -5.0892, lng: -42.8016, estado: "PI", cidade: "Teresina", rating: 4.7 }
         ];
 
         function openWhatsApp(message) {
@@ -1046,8 +1047,7 @@
                 document.getElementById('resultCard').classList.remove('hidden');
                 document.getElementById('truckName').innerHTML = `<strong>${nearest.name}</strong> ⭐ ${nearest.rating} - ${nearest.cidade}/${nearest.estado}`;
                 document.getElementById('truckDistance').innerHTML = `📏 Distância: ${nearest.distance.toFixed(1)} km`;
-                document.getElementById('truckEta').innerHTML = `⏱️ Tempo: ${Math.round(nearest.distance * 2.5)} min`;
-                document.getElementById('truckPhone').innerHTML = `📞 ${nearest.phone}`;
+                document.getElementById('truckEta').innerHTML = `⏱️ Tempo estimado: ${Math.round(nearest.distance * 2.5)} min`;
                 
                 highlightTruck(nearest);
             }
