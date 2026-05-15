@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Central de Guinchos 24h | Atendimento em Todo o Brasil</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #F59E0B;
+            --primary-dark: #D97706;
+            --secondary: #1E293B;
+            --success: #10B981;
+            --danger: #EF4444;
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--gray-900);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: var(--secondary);
+            color: white;
+            padding: 1.5rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 2.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, var(--primary) 0%, #FBBF24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            background: rgba(245, 158, 11, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .status-badge:hover {
+            background: rgba(245, 158, 11, 0.3);
+            transform: scale(1.02);
+        }
+
+        .status-badge i {
+            color: var(--primary);
+            font-size: 0.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 500px;
+            gap: 0;
+            min-height: calc(100vh - 160px);
+        }
+
+        /* Mapa */
+        .map-container {
+            position: relative;
+            background: var(--gray-100);
+            min-height: 550px;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+            min-height: 750px;
+        }
+
+        .map-controls {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .map-btn {
+            background: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-700);
+        }
+
+        .map-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: var(--shadow-xl);
+            background: var(--whatsapp);
+            color: white;
+        }
+
+        /* Painel de Informações */
+        .info-panel {
+            background: white;
+            padding: 2rem;
+            border-left: 1px solid var(--gray-200);
+            overflow-y: auto;
+            max-height: calc(100vh - 160px);
+        }
+
+        /* Seção de Busca */
+        .search-section {
+            margin-bottom: 2rem;
+        }
+
+        .search-section h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Botões Principais */
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            filter: brightness(1.05);
+        }
+
+        .btn-whatsapp {
+            width: 100%;
+            background: linear-gradient(135deg, var(--whatsapp) 0%, var(--whatsapp-dark) 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        /* Botões Secundários */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+            padding: 0.9rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--whatsapp);
+            color: white;
+            border-color: var(--whatsapp);
+            transform: translateY(-2px);
+        }
+
+        /* Result Card */
+        .result-card {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin: 1.5rem 0;
+            animation: slideIn 0.5s ease-out;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .result-details {
+            display: grid;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.8rem;
+            border-radius: 12px;
+        }
+
+        /* Frota */
+        .fleet-info {
+            margin: 1.5rem 0;
+        }
+
+        .fleet-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .fleet-list {
+            display: grid;
+            gap: 0.8rem;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 0.3rem;
+        }
+
+        .fleet-item {
+            background: var(--gray-50);
+            padding: 0.9rem;
+            border-radius: 14px;
+            border-left: 4px solid var(--whatsapp);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .fleet-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+            background: #e8f5e9;
+        }
+
+        .fleet-name {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .badge-available {
+            background: var(--whatsapp);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+        }
+
+        /* Texto Institucional - Estilo aprimorado */
+        .institutional {
+            background: linear-gradient(135deg, #1E293B 0%, #2D3A4A 100%);
+            color: white;
+            padding: 1.8rem;
+            border-radius: 24px;
+            margin: 1.8rem 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .institutional:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .institutional h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+            color: var(--primary);
+            font-size: 1.2rem;
+            border-left: 3px solid var(--primary);
+            padding-left: 1rem;
+        }
+
+        .institutional p {
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .check-list {
+            display: grid;
+            gap: 0.6rem;
+            margin: 1.2rem 0;
+        }
+
+        .check-list p {
+            margin: 0;
+            font-size: 0.88rem;
+        }
+
+        .check-list i {
+            color: var(--whatsapp);
+            margin-right: 0.6rem;
+        }
+
+        .brazil-map {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 1.2rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        /* Depoimentos - Estilo aprimorado */
+        .testimonials-section {
+            margin: 1.8rem 0;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #667eea08 0%, #764ba208 100%);
+            border-radius: 24px;
+        }
+
+        .testimonials-section h3 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+            color: var(--gray-800);
+            border-left: 3px solid var(--primary);
+            padding-left: 1rem;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            margin: 0.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--gray-100);
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .testimonial-author i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .stars {
+            color: #FBBF24;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--gray-900);
+            color: var(--gray-300);
+            padding: 1.5rem 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.9rem;
+        }
+
+        .whatsapp-number {
+            background: var(--whatsapp);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .whatsapp-number:hover {
+            transform: scale(1.03);
+            background: var(--whatsapp-dark);
+        }
+
+        /* Botão Flutuante */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: var(--shadow-xl);
+            z-index: 1000;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            animation: pulse-whatsapp 2s infinite;
+        }
+
+        @keyframes pulse-whatsapp {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+        }
+
+        /* Notificações */
+        .notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            z-index: 3000;
+            animation: slideInRight 0.3s ease-out;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification-success {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--whatsapp);
+            border-radius: 10px;
+        }
+
+        /* Swiper */
+        .swiper {
+            padding: 0.3rem 0.2rem;
+        }
+
+        .swiper-pagination-bullet-active {
+            background: var(--whatsapp) !important;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr 420px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-panel {
+                border-left: none;
+                border-top: 1px solid var(--gray-200);
+                max-height: 60vh;
+            }
+            
+            .map-controls {
+                bottom: 1rem;
+                right: 1rem;
+                gap: 0.6rem;
+            }
+            
+            .map-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.8rem;
+            }
+            
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                bottom: 15px;
+                left: 15px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-tow-truck"></i>
+                <h1>Guincho<span>24h</span></h1>
+            </div>
+            <div class="status-badge whatsapp-btn" data-message="Olá! Gostaria de informações sobre o serviço de guincho 24h.">
+                <i class="fas fa-circle"></i>
+                <span><i class="fab fa-whatsapp"></i> Atendimento 24h • (21) 3955-5932</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Mapa -->
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-controls">
+                    <button class="map-btn" id="locationBtn">
+                        <i class="fas fa-location-dot"></i>
+                        <span>Minha Localização</span>
+                    </button>
+                    <button class="map-btn" id="zoomInBtn">
+                        <i class="fas fa-plus"></i>
+                        <span>Zoom +</span>
+                    </button>
+                    <button class="map-btn" id="zoomOutBtn">
+                        <i class="fas fa-minus"></i>
+                        <span>Zoom -</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Painel Lateral -->
+            <div class="info-panel">
+                <!-- Seção Principal -->
+                <div class="search-section">
+                    <h2>
+                        <i class="fas fa-truck-fast" style="color: var(--primary);"></i>
+                        Encontrar Guincho
+                    </h2>
+                    <button class="btn-primary" id="searchBtn">
+                        <i class="fas fa-search-location"></i>
+                        BUSCAR GUINCHO MAIS PRÓXIMO
+                    </button>
+                </div>
+
+                <!-- Card do Guincho Encontrado -->
+                <div id="resultCard" class="result-card hidden">
+                    <div class="result-header">
+                        <i class="fas fa-check-circle"></i>
+                        <span>GUINCHO ENCONTRADO!</span>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <i class="fas fa-truck"></i>
+                            <span id="truckName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="truckDistance">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="truckEta">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-phone"></i>
+                            <span id="truckPhone">-</span>
+                        </div>
+                    </div>
+                    <button class="btn-whatsapp" id="callTruckBtn">
+                        <i class="fab fa-whatsapp"></i>
+                        CHAMAR GUINCHO NO WHATSAPP
+                    </button>
+                </div>
+
+                <!-- Botões Rápidos -->
+                <div class="action-buttons">
+                    <button class="btn-secondary whatsapp-btn" data-message="Olá! Poderia me enviar informações sobre preços e serviços?">
+                        <i class="fab fa-whatsapp"></i>
+                        Informações
+                    </button>
+                    <button class="btn-secondary whatsapp-btn" data-message="🚨 EMERGÊNCIA! Preciso de um guincho URGENTE imediatamente!">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Emergência
+                    </button>
+                </div>
+
+                <!-- Lista da Frota -->
+                <div class="fleet-info">
+                    <h3>
+                        <i class="fas fa-users"></i>
+                        Frota Disponível no Brasil
+                        <span id="fleetCount" style="margin-left: auto; background: var(--whatsapp); color: white; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem;">25</span>
+                    </h3>
+                    <div id="fleetList" class="fleet-list"></div>
+                </div>
+
+                <!-- TEXTO INSTITUCIONAL COMPLETO -->
+                <div class="institutional whatsapp-btn" data-message="Olá! Gostaria de saber mais sobre a empresa Guincho24h e seus serviços.">
+                    <h3>
+                        <i class="fas fa-star-of-life"></i>
+                        Sobre a Guincho24h
+                    </h3>
+                    <p><strong>Somos a maior central de atendimento de guinchos do Brasil</strong>, com cobertura em <strong>TODOS OS ESTADOS</strong> e mais de <strong>500 cidades</strong>. Nossa frota conta com mais de <strong>2.000 guinchos parceiros</strong> prontos para atender você 24 horas por dia, 7 dias por semana.</p>
+                    
+                    <div class="check-list">
+                        <p><i class="fas fa-check-circle"></i> <strong>Atendimento rápido e seguro</strong> - Chegamos em até 30 minutos</p>
+                        <p><i class="fas fa-check-circle"></i> <strong>Preços transparentes</strong> - Sem taxa extra ou surpresas</p>
+                        <p><i class="fas fa-check-circle"></i> <strong>Guinchos modernos</strong> - Equipados para qualquer veículo</p>
+                        <p><i class="fas fa-check-circle"></i> <strong>Profissionais treinados</strong> - Capacitados e educados</p>
+                        <p><i class="fas fa-check-circle"></i> <strong>Atendimento 24h</strong> - Inclusive feriados e finais de semana</p>
+                        <p><i class="fas fa-check-circle"></i> <strong>Rastreamento ao vivo</strong> - Acompanhe o guincho pelo WhatsApp</p>
+                    </div>
+                    
+                    <div class="brazil-map">
+                        <i class="fas fa-map-marked-alt" style="font-size: 1.3rem;"></i>
+                        <span><strong>🌎 Atendimento em todo o Brasil!</strong> SP • RJ • MG • RS • SC • PR • BA • PE • CE • DF • GO • MT • MS • ES • AM • PA • e todos os outros!</span>
+                    </div>
+                </div>
+
+                <!-- DEPOIMENTOS COMPLETOS -->
+                <div class="testimonials-section">
+                    <h3>
+                        <i class="fas fa-comment-dots"></i>
+                        O que nossos clientes dizem
+                    </h3>
+                    <div class="swiper testimonials-swiper">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Ana Rodrigues e gostaria de contratar o serviço de guincho.">
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="testimonial-text">"Simplesmente excelente! Meu carro enguiçou na madrugada em uma região isolada. Em menos de 25 minutos o guincho chegou. O motorista ainda me ofereceu água e foi super prestativo. Nota 10!"</p>
+                                    <div class="testimonial-author">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="author-info">
+                                            <strong>Ana Rodrigues</strong>
+                                            <span>Curitiba - PR</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Marcos Silva e gostaria de contratar o serviço de guincho.">
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="testimonial-text">"Fiquei impressionado com a agilidade e profissionalismo. Me atenderam muito bem pelo WhatsApp, passaram o valor exato sem enrolação. O guincho chegou antes do prazo. Recomendo para todos!"</p>
+                                    <div class="testimonial-author">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="author-info">
+                                            <strong>Marcos Silva</strong>
+                                            <span>Salvador - BA</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Juliana Menezes e gostaria de contratar o serviço de guincho.">
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="testimonial-text">"Já precisei de guincho outras vezes, mas nenhuma empresa foi tão eficiente quanto a Guincho24h. O preço foi justo e o atendimento humanizado fez toda a diferença. Parabéns!"</p>
+                                    <div class="testimonial-author">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="author-info">
+                                            <strong>Juliana Menezes</strong>
+                                            <span>Recife - PE</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Roberto Almeida e gostaria de contratar o serviço de guincho.">
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="testimonial-text">"Atendimento sensacional! Meu caminhão quebrou na BR-116 às 3h da manhã e em 20 minutos o guincho já estava lá. Muito profissionais e educados. Confiáveis demais!"</p>
+                                    <div class="testimonial-author">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="author-info">
+                                            <strong>Roberto Almeida</strong>
+                                            <span>Brasília - DF</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Camila Ferreira e gostaria de contratar o serviço de guincho.">
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="testimonial-text">"Atendimento rápido e eficiente em Porto Alegre. O motorista foi muito gentil e prestativo. Preço combinado foi o mesmo cobrado. Já indiquei para toda a família!"</p>
+                                    <div class="testimonial-author">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="author-info">
+                                            <strong>Camila Ferreira</strong>
+                                            <span>Porto Alegre - RS</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Fernando Lima e gostaria de contratar o serviço de guincho.">
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="testimonial-text">"Atendimento 24h realmente funciona! Me atenderam na madrugada de domingo, algo que nenhuma outra empresa fez. Muito obrigado, vocês são demais!"</p>
+                                    <div class="testimonial-author">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="author-info">
+                                            <strong>Fernando Lima</strong>
+                                            <span>Belo Horizonte - MG</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-pagination"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <p><i class="fas fa-headset"></i> Atendimento 24 horas, 7 dias por semana</p>
+                <p class="whatsapp-number whatsapp-btn" data-message="Olá! Gostaria de falar com um atendente sobre o serviço de guincho.">
+                    <i class="fab fa-whatsapp"></i> WhatsApp: (21) 3955-5932
+                </p>
+                <p><i class="fas fa-shield-alt"></i> Atendimento em todo território nacional</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Botão Flutuante WhatsApp -->
+    <button class="whatsapp-float whatsapp-btn" data-message="Olá! Preciso de um guincho urgente. Poderiam me ajudar?">
+        <i class="fab fa-whatsapp"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
+    <script>
+        // NÚMERO DO WHATSAPP
+        const WHATSAPP_NUMBER = "552139555932";
+        
+        // GUINCHOS EM TODO O BRASIL (25 guinchos)
+        const towTrucks = [
+            { id: 1, name: "Guincho Rápido SP", phone: "(11) 99999-1111", lat: -23.5505, lng: -46.6333, estado: "SP", cidade: "São Paulo", rating: 4.8 },
+            { id: 2, name: "Auto Socorro 24h", phone: "(21) 98888-2222", lat: -22.9068, lng: -43.1729, estado: "RJ", cidade: "Rio de Janeiro", rating: 4.9 },
+            { id: 3, name: "Guincho Express BH", phone: "(31) 97777-3333", lat: -19.9167, lng: -43.9345, estado: "MG", cidade: "Belo Horizonte", rating: 4.7 },
+            { id: 4, name: "Resgate Veicular ES", phone: "(27) 96666-4444", lat: -20.3155, lng: -40.3128, estado: "ES", cidade: "Vitória", rating: 4.8 },
+            { id: 5, name: "Guincho Sul", phone: "(51) 95555-5555", lat: -30.0346, lng: -51.2177, estado: "RS", cidade: "Porto Alegre", rating: 4.9 },
+            { id: 6, name: "Super Guincho SC", phone: "(47) 94444-6666", lat: -26.3045, lng: -48.8487, estado: "SC", cidade: "Joinville", rating: 4.7 },
+            { id: 7, name: "Guincho Relâmpago PR", phone: "(41) 93333-7777", lat: -25.4284, lng: -49.2733, estado: "PR", cidade: "Curitiba", rating: 4.8 },
+            { id: 8, name: "Guincho Nordeste", phone: "(71) 92222-8888", lat: -12.9714, lng: -38.5014, estado: "BA", cidade: "Salvador", rating: 4.8 },
+            { id: 9, name: "Auto Socorro PE", phone: "(81) 91111-9999", lat: -8.0476, lng: -34.8770, estado: "PE", cidade: "Recife", rating: 4.7 },
+            { id: 10, name: "Guincho Fortaleza", phone: "(85) 90000-1111", lat: -3.7319, lng: -38.5267, estado: "CE", cidade: "Fortaleza", rating: 4.9 },
+            { id: 11, name: "Resgate RN", phone: "(84) 98888-2222", lat: -5.7945, lng: -35.2110, estado: "RN", cidade: "Natal", rating: 4.6 },
+            { id: 12, name: "Guincho MA", phone: "(98) 97777-3333", lat: -2.5307, lng: -44.3068, estado: "MA", cidade: "São Luís", rating: 4.7 },
+            { id: 13, name: "Guincho DF", phone: "(61) 96666-4444", lat: -15.8267, lng: -47.9218, estado: "DF", cidade: "Brasília", rating: 4.9 },
+            { id: 14, name: "Auto Socorro GO", phone: "(62) 95555-5555", lat: -16.6869, lng: -49.2648, estado: "GO", cidade: "Goiânia", rating: 4.8 },
+            { id: 15, name: "Guincho MT", phone: "(65) 94444-6666", lat: -15.5989, lng: -56.0949, estado: "MT", cidade: "Cuiabá", rating: 4.7 },
+            { id: 16, name: "Resgate MS", phone: "(67) 93333-7777", lat: -20.4422, lng: -54.6461, estado: "MS", cidade: "Campo Grande", rating: 4.8 },
+            { id: 17, name: "Guincho Amazonas", phone: "(92) 92222-8888", lat: -3.1190, lng: -60.0217, estado: "AM", cidade: "Manaus", rating: 4.7 },
+            { id: 18, name: "Auto Socorro PA", phone: "(91) 91111-9999", lat: -1.4558, lng: -48.4902, estado: "PA", cidade: "Belém", rating: 4.6 },
+            { id: 19, name: "Guincho RO", phone: "(69) 90000-1111", lat: -8.7612, lng: -63.9004, estado: "RO", cidade: "Porto Velho", rating: 4.7 },
+            { id: 20, name: "Resgate TO", phone: "(63) 98888-2222", lat: -10.1845, lng: -48.3338, estado: "TO", cidade: "Palmas", rating: 4.6 },
+            { id: 21, name: "Guincho AC", phone: "(68) 97777-3333", lat: -9.9754, lng: -67.8249, estado: "AC", cidade: "Rio Branco", rating: 4.5 },
+            { id: 22, name: "Guincho João Pessoa", phone: "(83) 96666-4444", lat: -7.1153, lng: -34.8646, estado: "PB", cidade: "João Pessoa", rating: 4.7 },
+            { id: 23, name: "Auto Socorro Aracaju", phone: "(79) 95555-5555", lat: -10.9472, lng: -37.0731, estado: "SE", cidade: "Aracaju", rating: 4.6 },
+            { id: 24, name: "Guincho Maceió", phone: "(82) 94444-6666", lat: -9.6656, lng: -35.7350, estado: "AL", cidade: "Maceió", rating: 4.8 },
+            { id: 25, name: "Resgate Teresina", phone: "(86) 93333-7777", lat: -5.0892, lng: -42.8016, estado: "PI", cidade: "Teresina", rating: 4.7 }
+        ];
+
+        // Abrir WhatsApp
+        function openWhatsApp(message) {
+            const encodedMessage = encodeURIComponent(message || "Olá! Preciso de um guincho. Poderiam me ajudar?");
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
+        }
+
+        // Configurar botões WhatsApp
+        function setupWhatsAppButtons() {
+            document.querySelectorAll('.whatsapp-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const msg = btn.getAttribute('data-message') || "Olá! Gostaria de informações sobre o serviço de guincho 24h.";
+                    openWhatsApp(msg);
+                });
+            });
+        }
+
+        // Mapa
+        let map, userMarker, truckMarkers = [], currentUserLocation = null, currentNearestTruck = null, polylineLayer = null;
+
+        function initMap() {
+            map = L.map('map').setView([-15.8267, -47.9218], 4);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> & CartoDB',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(map);
+            
+            addTruckMarkers();
+            
+            document.getElementById('zoomInBtn').onclick = () => map.zoomIn();
+            document.getElementById('zoomOutBtn').onclick = () => map.zoomOut();
+            document.getElementById('locationBtn').onclick = () => getUserLocation();
+            document.getElementById('searchBtn').onclick = () => findNearestTruck();
+            
+            getUserLocation();
+            initSwiper();
+        }
+
+        function addTruckMarkers() {
+            towTrucks.forEach(truck => {
+                let color = "#F59E0B";
+                if (["SP","RJ","MG","ES"].includes(truck.estado)) color = "#3B82F6";
+                else if (["RS","SC","PR"].includes(truck.estado)) color = "#10B981";
+                else if (["BA","PE","CE"].includes(truck.estado)) color = "#EF4444";
+                
+                const icon = L.divIcon({
+                    html: `<div style="background: ${color}; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 3px solid white;"><i class="fas fa-truck" style="color: white; font-size: 18px;"></i></div>`,
+                    iconSize: [38, 38]
+                });
+                
+                const marker = L.marker([truck.lat, truck.lng], { icon }).addTo(map);
+                marker.bindPopup(`
+                    <div style="padding: 8px;">
+                        <strong>🚛 ${truck.name}</strong><br>
+                        📍 ${truck.cidade} - ${truck.estado}<br>
+                        ⭐ ${truck.rating}<br>
+                        <button onclick="openWhatsApp('Olá! Gostaria de chamar o guincho ${truck.name}')" style="background:#25D366; color:white; border:none; padding:6px 12px; border-radius:8px; margin-top:6px; cursor:pointer; width:100%;"><i class="fab fa-whatsapp"></i> Chamar</button>
+                    </div>
+                `);
+                truckMarkers.push({ marker, truck });
+            });
+        }
+
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                showNotif("📍 Buscando localização...");
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        currentUserLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                        updateUserMarker();
+                        updateFleetList();
+                        findNearestTruck();
+                        showNotif("✅ Localização obtida!");
+                    },
+                    () => showNotif("❌ Ative sua localização")
+                );
+            }
+        }
+
+        function updateUserMarker() {
+            if (!currentUserLocation) return;
+            if (userMarker) userMarker.setLatLng([currentUserLocation.lat, currentUserLocation.lng]);
+            else {
+                const icon = L.divIcon({
+                    html: '<div style="background:#EF4444; width:45px; height:45px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white;"><i class="fas fa-location-dot" style="color:white; font-size:22px;"></i></div>',
+                    iconSize: [45, 45]
+                });
+                userMarker = L.marker([currentUserLocation.lat, currentUserLocation.lng], { icon }).addTo(map).bindPopup("<b>📍 Você está aqui</b>");
+            }
+            map.setView([currentUserLocation.lat, currentUserLocation.lng], 12);
+        }
+
+        function calcDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLng/2) * Math.sin(dLng/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        function findNearestTruck() {
+            if (!currentUserLocation) { getUserLocation(); return; }
+            
+            let nearest = null, minDist = Infinity;
+            towTrucks.forEach(t => {
+                const d = calcDistance(currentUserLocation.lat, currentUserLocation.lng, t.lat, t.lng);
+                if (d < minDist) { minDist = d; nearest = { ...t, distance: d }; }
+            });
+            
+            if (nearest) {
+                currentNearestTruck = nearest;
+                document.getElementById('resultCard').classList.remove('hidden');
+                document.getElementById('truckName').innerHTML = `<strong>${nearest.name}</strong> ⭐ ${nearest.rating} - ${nearest.cidade}/${nearest.estado}`;
+                document.getElementById('truckDistance').innerHTML = `📏 Distância: ${nearest.distance.toFixed(1)} km`;
+                document.getElementById('truckEta').innerHTML = `⏱️ Tempo: ${Math.round(nearest.distance * 2.5)} min`;
+                document.getElementById('truckPhone').innerHTML = `📞 ${nearest.phone}`;
+                
+                highlightTruck(nearest);
+            }
+        }
+
+        function highlightTruck(truck) {
+            truckMarkers.forEach(({ marker, truck: t }) => {
+                let color = "#F59E0B";
+                if (["SP","RJ","MG","ES"].includes(t.estado)) color = "#3B82F6";
+                else if (["RS","SC","PR"].includes(t.estado)) color = "#10B981";
+                else if (["BA","PE","CE"].includes(t.estado)) color = "#EF4444";
+                marker.setIcon(L.divIcon({ html: `<div style="background:${color}; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white;"><i class="fas fa-truck" style="color:white; font-size:18px;"></i></div>`, iconSize: [38,38] }));
+            });
+            
+            const found = truckMarkers.find(({ truck: t }) => t.id === truck.id);
+            if (found) {
+                found.marker.setIcon(L.divIcon({ html: '<div style="background:#10B981; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 0 20px rgba(16,185,129,0.8);"><i class="fas fa-truck" style="color:white; font-size:24px;"></i></div>', iconSize: [52,52] }));
+                found.marker.openPopup();
+                if (polylineLayer) map.removeLayer(polylineLayer);
+                if (currentUserLocation) {
+                    polylineLayer = L.polyline([[currentUserLocation.lat, currentUserLocation.lng], [truck.lat, truck.lng]], { color: '#F59E0B', weight: 4, dashArray: '10,10' }).addTo(map);
+                    map.fitBounds([[currentUserLocation.lat, currentUserLocation.lng], [truck.lat, truck.lng]], { padding: [50,50] });
+                }
+            }
+        }
+
+        function updateFleetList() {
+            if (!currentUserLocation) return;
+            const list = document.getElementById('fleetList');
+            const sorted = towTrucks.map(t => ({ ...t, dist: calcDistance(currentUserLocation.lat, currentUserLocation.lng, t.lat, t.lng) })).sort((a,b) => a.dist - b.dist).slice(0,10);
+            list.innerHTML = sorted.map(t => `
+                <div class="fleet-item whatsapp-btn" data-message="Olá! Gostaria de chamar o guincho ${t.name} de ${t.cidade}/${t.estado}">
+                    <div class="fleet-name">
+                        <span><i class="fas fa-truck"></i> ${t.name}</span>
+                        <span class="badge-available">${t.dist.toFixed(1)} km</span>
+                    </div>
+                    <div class="fleet-distance">📍 ${t.cidade}/${t.estado} • ⭐ ${t.rating}</div>
+                </div>
+            `).join('');
+        }
+
+        function initSwiper() {
+            new Swiper('.testimonials-swiper', {
+                slidesPerView: 1,
+                spaceBetween: 20,
+                pagination: { el: '.swiper-pagination', clickable: true },
+                autoplay: { delay: 4000, disableOnInteraction: false },
+                breakpoints: { 768: { slidesPerView: 2 } }
+            });
+        }
+
+        function showNotif(msg) {
+            const n = document.createElement('div');
+            n.className = 'notification notification-success';
+            n.innerHTML = `<i class="fab fa-whatsapp"></i><span>${msg}</span>`;
+            document.body.appendChild(n);
+            setTimeout(() => { n.remove(); }, 3000);
+        }
+
+        document.getElementById('callTruckBtn').onclick = () => {
+            if (currentNearestTruck) openWhatsApp(`Olá! Preciso do guincho ${currentNearestTruck.name} URGENTE!`);
+            else openWhatsApp("Olá! Preciso de um guincho URGENTE!");
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            setupWhatsAppButtons();
+        });
+
+        window.openWhatsApp = openWhatsApp;
+    </script>
+</body>
+</html>
