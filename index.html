@@ -78,6 +78,7 @@
             display: flex;
             align-items: center;
             gap: 0.8rem;
+            cursor: pointer;
         }
 
         .logo i {
@@ -688,7 +689,7 @@
     <div class="container">
         <!-- Header -->
         <header>
-            <div class="logo">
+            <div class="logo whatsapp-btn" data-message="Olá! Acessei o site Guincho24h e gostaria de informações.">
                 <i class="fas fa-tow-truck"></i>
                 <h1>Guincho<span>24h</span></h1>
             </div>
@@ -725,7 +726,7 @@
                         <i class="fas fa-truck-fast" style="color: var(--primary);"></i>
                         Encontrar Guincho
                     </h2>
-                    <button class="btn-primary" id="searchBtn">
+                    <button class="btn-primary whatsapp-btn" id="searchBtn" data-message="Olá! Gostaria de solicitar um guincho pelo site. Poderiam me ajudar?">
                         <i class="fas fa-search-location"></i>
                         BUSCAR MAIS PRÓXIMO
                     </button>
@@ -759,11 +760,11 @@
 
                 <!-- Botões Rápidos -->
                 <div class="action-buttons">
-                    <button class="btn-secondary whatsapp-btn" data-message="Olá! Poderia me enviar informações sobre serviços?">
+                    <button class="btn-secondary whatsapp-btn" data-message="Olá! Poderia me enviar informações sobre os serviços da Guincho24h?">
                         <i class="fab fa-whatsapp"></i>
                         Informações
                     </button>
-                    <button class="btn-secondary whatsapp-btn" data-message="🚨 EMERGÊNCIA! Preciso de um guincho URGENTE!">
+                    <button class="btn-secondary whatsapp-btn" data-message="🚨 EMERGÊNCIA! Preciso de um guincho URGENTE imediatamente!">
                         <i class="fas fa-exclamation-triangle"></i>
                         Emergência
                     </button>
@@ -780,7 +781,7 @@
                 </div>
 
                 <!-- Texto Institucional -->
-                <div class="institutional whatsapp-btn" data-message="Olá! Gostaria de saber mais sobre a empresa Guincho24h.">
+                <div class="institutional whatsapp-btn" data-message="Olá! Gostaria de saber mais sobre a empresa Guincho24h e seus serviços.">
                     <h3>
                         <i class="fas fa-star-of-life"></i>
                         Sobre a Guincho24h
@@ -812,7 +813,7 @@
                     <div class="swiper testimonials-swiper">
                         <div class="swiper-wrapper">
                             <div class="swiper-slide">
-                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Ana e gostaria de contratar o serviço.">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Ana Rodrigues no site e gostaria de contratar o serviço de guincho.">
                                     <div class="stars">
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
@@ -831,7 +832,7 @@
                                 </div>
                             </div>
                             <div class="swiper-slide">
-                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Marcos e gostaria de contratar o serviço.">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Marcos Silva no site e gostaria de contratar o serviço de guincho.">
                                     <div class="stars">
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
@@ -850,7 +851,7 @@
                                 </div>
                             </div>
                             <div class="swiper-slide">
-                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Juliana e gostaria de contratar o serviço.">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento da Juliana Menezes no site e gostaria de contratar o serviço de guincho.">
                                     <div class="stars">
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
@@ -869,7 +870,7 @@
                                 </div>
                             </div>
                             <div class="swiper-slide">
-                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Carlos e gostaria de contratar o serviço.">
+                                <div class="testimonial-card whatsapp-btn" data-message="Olá! Vi o depoimento do Carlos Eduardo no site e gostaria de contratar o serviço de guincho.">
                                     <div class="stars">
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
@@ -898,7 +899,7 @@
         <footer>
             <div class="footer-content">
                 <p><i class="fas fa-headset"></i> Atendimento 24 horas</p>
-                <p class="whatsapp-number whatsapp-btn" data-message="Olá! Gostaria de falar com um atendente.">
+                <p class="whatsapp-number whatsapp-btn" data-message="Olá! Gostaria de falar com um atendente sobre o serviço de guincho.">
                     <i class="fab fa-whatsapp"></i> (21) 3955-5932
                 </p>
                 <p><i class="fas fa-shield-alt"></i> Atendimento nacional</p>
@@ -913,6 +914,7 @@
 
     <!-- Scripts -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     
     <script>
@@ -947,7 +949,7 @@
         ];
 
         function openWhatsApp(message) {
-            const encodedMessage = encodeURIComponent(message || "Olá! Preciso de um guincho.");
+            const encodedMessage = encodeURIComponent(message || "Olá! Preciso de um guincho. Poderiam me ajudar?");
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
         }
 
@@ -955,7 +957,7 @@
             document.querySelectorAll('.whatsapp-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const msg = btn.getAttribute('data-message') || "Olá! Gostaria de informações sobre o serviço.";
+                    const msg = btn.getAttribute('data-message') || "Olá! Gostaria de informações sobre o serviço de guincho 24h.";
                     openWhatsApp(msg);
                 });
             });
@@ -976,7 +978,11 @@
             document.getElementById('zoomInBtn').onclick = () => map.zoomIn();
             document.getElementById('zoomOutBtn').onclick = () => map.zoomOut();
             document.getElementById('locationBtn').onclick = () => getUserLocation();
-            document.getElementById('searchBtn').onclick = () => findNearestTruck();
+            
+            // Botão de busca também envia para o WhatsApp
+            document.getElementById('searchBtn').onclick = () => {
+                openWhatsApp("Olá! Gostaria de solicitar um guincho pelo site. Poderiam me ajudar?");
+            };
             
             getUserLocation();
             initSwiper();
@@ -991,7 +997,16 @@
                 });
                 
                 const marker = L.marker([truck.lat, truck.lng], { icon }).addTo(map);
-                marker.bindPopup(`<strong>🚛 ${truck.name}</strong><br>📍 ${truck.cidade}/${truck.estado}<br><button onclick="openWhatsApp('Olá! Quero chamar o guincho ${truck.name}')" style="background:#25D366; color:white; border:none; padding:5px 10px; border-radius:6px; margin-top:5px; cursor:pointer;"><i class="fab fa-whatsapp"></i> Chamar</button>`);
+                marker.bindPopup(`
+                    <div style="padding: 8px;">
+                        <strong>🚛 ${truck.name}</strong><br>
+                        📍 ${truck.cidade}/${truck.estado}<br>
+                        ⭐ ${truck.rating}<br>
+                        <button onclick="openWhatsApp('Olá! Gostaria de chamar o guincho ${truck.name} de ${truck.cidade}/${truck.estado}')" style="background:#25D366; color:white; border:none; padding:5px 10px; border-radius:6px; margin-top:5px; cursor:pointer; width:100%;">
+                            <i class="fab fa-whatsapp"></i> Chamar
+                        </button>
+                    </div>
+                `);
                 truckMarkers.push({ marker, truck });
             });
         }
@@ -1005,9 +1020,9 @@
                         updateUserMarker();
                         updateFleetList();
                         findNearestTruck();
-                        showNotif("✅ Localização obtida!");
+                        showNotif("✅ Localização obtida! Clique em 'Chamar Guincho' para solicitar.");
                     },
-                    () => showNotif("❌ Ative sua localização")
+                    () => showNotif("❌ Ative sua localização para encontrar guinchos próximos")
                 );
             }
         }
@@ -1104,8 +1119,11 @@
         }
 
         document.getElementById('callTruckBtn').onclick = () => {
-            if (currentNearestTruck) openWhatsApp(`Olá! Preciso do guincho ${currentNearestTruck.name} URGENTE!`);
-            else openWhatsApp("Olá! Preciso de um guincho URGENTE!");
+            if (currentNearestTruck) {
+                openWhatsApp(`Olá! Preciso do guincho ${currentNearestTruck.name} em ${currentNearestTruck.cidade}/${currentNearestTruck.estado} URGENTE!`);
+            } else {
+                openWhatsApp("Olá! Preciso de um guincho URGENTE!");
+            }
         };
 
         document.addEventListener('DOMContentLoaded', () => {
